@@ -1,0 +1,11 @@
+# gizli bilgiler
+seatfair_nodemcu/ayarlar.h
+seatfair_kart/wifi.h
+
+# gecici / yedek
+yedek/
+*.zip
+__pycache__/
+*.tmp
+.claude/
+Thumbs.db

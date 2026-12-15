@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d4a8a">
+<title>SeatFair · Akıllı Kütüphane Oturma Yönetim Sistemi</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="stil.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</head>
+<body>
+
+<!-- Giriş -->
+<div id="girisEkrani" class="giris-ekrani" hidden>
+  <div class="giris-kutu">
+    <div class="marka dikey"><img class="amblem" src="icon.svg" alt=""><span class="ad"><b lang="en">SeatFair</b><small>Akıllı Kütüphane</small></span></div>
+    <div class="panel">
+      <form class="panel-govde" id="girisForm" autocomplete="on">
+        <h1 id="girisBaslik">Akıllı Kütüphane Oturma Yönetim Sistemi</h1>
+        <label for="gNo">Öğrenci numarası</label>
+        <input id="gNo" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="B251210406" maxlength="40" autocomplete="username">
+        <div id="adSatiri" hidden>
+          <label for="gAd">Ad Soyad</label>
+          <input id="gAd" maxlength="30" autocomplete="name">
+        </div>
+        <label for="gPin">SeatFair şifresi (en az 6 karakter)</label>
+        <input id="gPin" type="password" maxlength="128" autocomplete="current-password">
+        <label class="isaret"><input type="checkbox" id="pinGoster"> Göster</label>
+        <p class="not" id="girisNot">Hesabınız okul e-postanıza gönderilen bağlantıyla doğrulanır. Üniversite (SABİS) şifrenizi kullanmayın.</p>
+        <button type="submit" class="dugme yesil genis" id="girisYap">Giriş</button>
+        <div class="ayirac" id="sabisAyirac"><span>veya</span></div>
+        <button type="button" class="dugme sabis genis" id="sabisGiris">SABİS ile Giriş</button>
+      </form>
+      <div class="panel-alt">
+        <div class="alt-linkler">
+          <button type="button" class="baglanti" id="modDegistir">Hesap oluştur</button>
+          <button type="button" class="baglanti" id="kartGiris">Kart ile giriş (Android)</button>
+        </div>
+        <button type="button" class="baglanti" id="sifreUnuttum">Şifremi unuttum</button>
+      </div>
+    </div>
+    <p class="alt-yazi"><a href="?pano=1">Giriş panosu (canlı doluluk)</a></p>
+    <p class="alt-yazi">BSM313 Nesnelerin İnterneti ve Uygulamaları dersi pilot uygulaması · Resmî bir üniversite sistemi değildir.</p>
+  </div>
+  <p class="foto-kaynak">Fotoğraf: Sapanca Gölü · <a href="https://commons.wikimedia.org/wiki/File:TR_Sakarya_asv2021-10_img01_Lake_Sapanca_airview.jpg" target="_blank" rel="noopener">A.Savin, Wikimedia Commons</a> · <a href="https://artlibre.org/licence/lal/en/" target="_blank" rel="noopener">Free Art License</a></p>
+</div>
+
+<!-- Uygulama -->
+<div id="uygulama" hidden>
+  <header class="ust">
+    <button class="menu-ac" id="menuAc" aria-label="Menüyü aç" aria-expanded="false">&#9776;</button>
+    <div class="logo"><div class="marka"><img class="amblem" src="icon.svg" alt=""><span class="ad"><b lang="en">SeatFair</b><small>Akıllı Kütüphane</small></span></div></div>
+    <span class="ust-etiket" id="ustEtiket">Oturma Yönetim Sistemi</span>
+    <div class="ust-sag">
+      <span id="cihaz" class="etiket gri">Cihaz bekleniyor</span>
+      <span id="kimlik"></span>
+      <button type="button" class="dugme turuncu" id="yoneticiMod" hidden>Yönetici</button>
+      <button class="baglanti acik-yazi" id="cikis">Çıkış</button>
+    </div>
+  </header>
+  <div id="ortu"></div>
+
+  <nav class="yan" id="yan" aria-label="Ana menü">
+    <a href="#genel">Anasayfa</a>
+    <a href="#kutuphane">Kütüphane</a>
+    <a href="#yogunluk">Yoğunluk</a>
+    <a href="?pano=1" target="_blank" rel="noopener">Giriş Panosu</a>
+    <a href="#kurallar">Kurallar</a>
+    <a href="#rezervasyon" data-rol="ogrenci">Rezervasyonlarım</a>
+    <a href="#gecmis" data-rol="ogrenci">Geçmişim</a>
+    <a href="#kart" data-rol="ogrenci">Masaya Giriş</a>
+    <a href="#tumrez" data-rol="yonetici">Tüm Rezervasyonlar</a>
+    <a href="#kayitlar" data-rol="yonetici">Kayıtlar ve İstatistik</a>
+    <a href="#yonetim" data-rol="yonetici">Yönetim</a>
+    <button type="button" id="kurBtn" class="dugme mavi kur-btn" hidden>Telefona uygulama olarak kur</button>
+  </nav>
+
+  <main class="icerik">
+    <h1 class="sayfa-baslik" id="sayfaBaslik"></h1>
+
+    <!-- Anasayfa -->
+    <section data-sayfa="genel">
+      <div class="ikili">
+        <div class="panel profil">
+          <svg class="avatar" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="4" fill="#c3cde0"/><circle cx="60" cy="48" r="22" fill="#fff"/><path d="M18 120c2-30 20-44 42-44s40 14 42 44z" fill="#fff"/></svg>
+          <div class="p-ad" id="pAd"></div>
+          <div class="p-no" id="pNo"></div>
+          <div class="p-birim" id="pBirim">MERKEZ KÜTÜPHANE<br>PİLOT UYGULAMA</div>
+          <div class="p-durum" id="pDurum"></div>
+          <a class="p-puan" id="pPuan" href="#gecmis" data-ogrenci></a>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-baslik">Pilot Masa · Zemin Kat / Salon A / Masa 1</div>
+            <div class="panel-govde" id="masaDetayYeri"></div>
+          </div>
+          <div class="panel">
+            <div class="panel-baslik">Duyurular<a class="panel-link" href="#kurallar">Kuralları oku</a></div>
+            <div class="panel-govde">
+              <ul class="akis" id="duyuruListe"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kütüphane -->
+    <section data-sayfa="kutuphane">
+      <div class="sayilar ozet">
+        <div><b>3</b><span>Kat</span></div>
+        <div><b>6</b><span>Salon</span></div>
+        <div><b>48</b><span>Masa</span></div>
+        <div><b>192</b><span>Sandalye</span></div>
+        <div><b id="kPilot">-</b><span>Pilot sandalye</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-baslik">Merkez Kütüphane · Sandalye seçimi</div>
+        <div class="panel-govde">
+          <div class="form-satir secimler">
+            <div><label for="sKat">Kat</label><select id="sKat"></select></div>
+            <div><label for="sSalon">Salon</label><select id="sSalon"></select></div>
+            <div><label for="sGun">Gün</label><select id="sGun"></select></div>
+            <div><label for="sSaat">Saat</label><select id="sSaat"></select></div>
+          </div>
+          <div class="oneri-satiri" data-ogrenci>
+            <div><label for="oTercih">Nasıl bir yer istersiniz?</label><select id="oTercih"><option value="sakin">Sakin köşe</option><option value="pencere">Pencere kenarı</option><option value="giris">Girişe yakın</option></select></div>
+            <button type="button" class="dugme yesil" id="onerBtn">Bana yer öner</button>
+          </div>
+          <p class="salon-ozet" id="salonOzet"></p>
+          <div class="oda">
+            <div class="oda-sinir sinir-ustu">Pencere</div>
+            <div class="plan" id="plan"></div>
+            <div class="oda-sinir sinir-alti">Giriş</div>
+          </div>
+          <div class="aciklama">
+            <span><i class="kutu serbest"></i>Boş</span>
+            <span><i class="kutu rezerve"></i>Rezerve</span>
+            <span><i class="kutu benim"></i>Sizin rezervasyonunuz</span>
+            <span><i class="kutu dolu"></i>Dolu (sensör)</span>
+            <span><i class="kutu mola"></i>Molada (sensör)</span>
+          </div>
+          <p class="not">Rezervasyon yapmak ya da o günkü rezervasyonları görmek için bir sandalyeye tıklayın. Sensör yalnızca pilot sandalyededir (Zemin Kat / Salon A / Masa 1 / Sandalye 1, çerçeveli); diğerlerinde yalnızca rezervasyon durumu gösterilir.</p>
+        </div>
+      </div>
+      <div class="panel" id="beklePanel" hidden><div class="panel-baslik">Haber beklediğim yerler</div><div class="panel-govde"><div id="bekleListe" class="rez-liste"></div></div></div>
+    </section>
+
+    <!-- Yoğunluk -->
+    <section data-sayfa="yogunluk">
+      <div class="panel">
+        <div class="panel-baslik">Haftalık yoğunluk haritası</div>
+        <div class="panel-govde">
+          <div class="form-satir secimler">
+            <div><label for="yKaynak">Veri</label><select id="yKaynak"><option value="ornek">Örnek tahmin (simülasyon)</option><option value="gercek">Pilot sandalyenin gerçek kayıtları</option></select></div>
+            <div><label for="ySalon">Salon</label><select id="ySalon"></select></div>
+            <div><label for="yGun">Gün</label><select id="yGun"></select></div>
+          </div>
+          <div class="uyari" id="yUyari"></div>
+          <p class="y-ozet" id="yOzet"></p>
+          <div class="tablo-sar"><table class="isi" id="isi"></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Kurallar -->
+    <section data-sayfa="kurallar">
+      <div class="kural-izgara">
+        <div class="panel kural"><div class="panel-baslik">1 · Oturum açma</div><div class="panel-govde">
+          <p>Boş bir masada oturum açtığınızda masa sizin için ayrılır ve ışık <b>kırmızıya</b> döner. Masaya <b data-ayar="oturmaSure">5</b> dakika içinde oturmalısınız; aksi hâlde oturum iptal olur ve masa boşalır.</p>
+          <p>Oturmayı beklerken süreyi bir kez 5 dakika uzatabilirsiniz.</p></div></div>
+        <div class="panel kural"><div class="panel-baslik">2 · Mola</div><div class="panel-govde">
+          <p>Mobil uygulamadan “Molaya Çık”a basarsanız masa korunur. Mola süresi <b data-ayar="molaSure">15</b> dakikadır ve bu süreyi yalnızca yönetici belirler.</p>
+          <p>Oturum başına <b data-ayar="molaHakki">3</b> mola hakkınız vardır. Süre bitmeden masaya dönmezseniz masa boşaltılır.</p></div></div>
+        <div class="panel kural"><div class="panel-baslik">3 · Habersiz ayrılma</div><div class="panel-govde">
+          <p>Mola vermeden sandalyeden kalkarsanız masa <b data-ayar="beklemeSure">3</b> dakika bekletilir. Bu sürede dönmezseniz masa boşalır ve bir <b>ihlal</b> işlenir.</p></div></div>
+        <div class="panel kural"><div class="panel-baslik">4 · Rezervasyon</div><div class="panel-govde">
+          <p>Kütüphane 24 saat açıktır. İstediğiniz sandalyeyi Kütüphane sayfasından seçip en fazla 7 gün sonrasına, aynı anda en fazla 2 bekleyen rezervasyon yapabilirsiniz (adalet puanınız düşerse bu hak azalır). Sensörlü sandalyede başlangıçtan sonra <b data-ayar="rezTolerans">2</b> dakika içinde oturmazsanız rezervasyon iptal olur (<b>ihlal</b>).</p>
+          <p>Başlamamış rezervasyonu 15 dakika, 30 dakika ya da 1 saat erteleyebilirsiniz.</p></div></div>
+        <div class="panel kural"><div class="panel-baslik">5 · İhlal ve yaptırım</div><div class="panel-govde">
+          <p>Habersiz ayrılma ve gelmeyen rezervasyon ihlal sayılır. Her ihlalde size özel bir uyarı duyurusu gelir. Son 7 günde <b>3 ihlale</b> ulaşırsanız yeni rezervasyon yapamazsınız; en eski ihlal 7 günü doldurunca hak geri gelir.</p></div></div>
+        <div class="panel kural"><div class="panel-baslik">6 · Işıklar ve ses</div><div class="panel-govde">
+          <p><span class="nokta sari"></span><b>Sarı:</b> masa boş, oturabilirsiniz.</p>
+          <p><span class="nokta kirmizi"></span><b>Kırmızı:</b> masa dolu ya da molada.</p>
+          <p>Kısa bip: oturum onayı veya uyarı. Uzun bip: masa boşaltıldı. Çift bip: son dakika ya da izinsiz oturma.</p></div></div>
+        <div class="panel kural"><div class="panel-baslik">7 · Başkasının masası</div><div class="panel-govde">
+          <p>Dolu masayı istiyorsanız “Masayı İstiyorum”a basın; masadaki öğrenciye bildirim gider. Masa sahibi dönmeyeceğini söylerse veya süresi dolarsa masa boşalır.</p></div></div>
+        <div class="panel kural"><div class="panel-baslik">8 · Gizlilik</div><div class="panel-govde">
+          <p>Diğer öğrenciler masayı kimin kullandığını görmez. Yalnızca kendi hareketleriniz ve rezervasyonlarınız size gösterilir. Yöneticiler tüm kayıtları görür.</p></div></div>
+        <div class="panel kural"><div class="panel-baslik">9 · Adalet puanı</div><div class="panel-govde">
+          <p>Herkes 100 puanla başlar. Habersiz ayrılma ve gelmeme <b>−15</b>, süre aşımı <b>−10</b>, masayı düzgün bırakma günde bir kez <b>+3</b> puandır. Son 30 gün sayılır.</p>
+          <p><b>80 ve üstü:</b> 2 rezervasyon, 7 gün ileriye. <b>50–79:</b> 1 rezervasyon, 3 gün ileriye. <b>50 altı:</b> yeni rezervasyon kapalı.</p></div></div>
+        <div class="panel kural"><div class="panel-baslik">10 · Boşalınca haber ver</div><div class="panel-govde">
+          <p>Dolu bir sandalyeye tıklayıp “Boşalınca haber ver” diyebilirsiniz. Sıradaki ilk kişiye hemen, sonrakilere birer dakika arayla bildirim gider.</p>
+          <p>Bildirim, uygulama açıkken gelir; uygulama tamamen kapatıldıysa gelmez.</p></div></div>
+      </div>
+    </section>
+
+    <!-- Rezervasyonlarım (öğrenci) -->
+    <section data-sayfa="rezervasyon">
+      <div class="panel">
+        <div class="panel-baslik">Rezervasyonlarım<a class="panel-link" href="#kutuphane">+ Yeni rezervasyon</a></div>
+        <div class="panel-govde"><div id="rezBenim" class="rez-liste"></div></div>
+      </div>
+    </section>
+
+    <!-- Geçmişim (öğrenci) -->
+    <section data-sayfa="gecmis">
+      <div class="panel">
+        <div class="panel-baslik">Adalet puanım</div>
+        <div class="panel-govde">
+          <div class="puan-ust"><b id="puanSayi">100</b><span class="etiket yesil" id="puanRozet">İyi</span></div>
+          <div class="puan-cubuk"><i id="puanDolu"></i></div>
+          <p id="puanHak"></p>
+          <ul class="puan-liste" id="puanListe"></ul>
+        </div>
+      </div>
+      <div class="sayilar">
+        <div><b id="gOturum">0</b><span>Oturum</span></div>
+        <div><b id="gMola">0</b><span>Mola</span></div>
+        <div><b id="gHabersiz">0</b><span>Habersiz ayrılma</span></div>
+        <div><b id="gIptal">0</b><span>Gelmediğim rezervasyon</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-baslik">Son hareketlerim</div>
+        <div class="tablo-sar"><table>
+          <thead><tr><th>Zaman</th><th>Olay</th></tr></thead>
+          <tbody id="gecmisTablo"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- Masaya giriş (öğrenci) -->
+    <section data-sayfa="kart">
+      <p class="giris-ozet">Masaya oturduğunuzda oturumu aşağıdaki yollardan biriyle açarsınız. Kart almanız gerekmez: <b>telefonunuz yeterli.</b></p>
+      <div class="yontemler">
+        <article class="panel yontem onerilen">
+          <div class="yontem-bas"><h2>Telefonu masaya okut</h2><span class="etiket yesil">Önerilen · Her telefon</span></div>
+          <p>Kart ya da ek uygulama gerekmez. iPhone ve Android’de çalışır.</p>
+          <ol>
+            <li>Masadaki QR kodu telefonun kamerasıyla okutun. NFC etiketi varsa telefonu etikete yaklaştırın.</li>
+            <li>Açılan sayfada bir kez giriş yapın. Telefon sizi hatırlar.</li>
+            <li>Ekrandaki <b>Oturum Aç</b> düğmesine basın.</li>
+          </ol>
+        </article>
+        <article class="panel yontem">
+          <div class="yontem-bas"><h2>Masadaki kart okuyucu</h2><span class="etiket gri" id="okuyucuDurum">Bağlı değil</span></div>
+          <p>Kartınızı doğrudan masadaki okuyucuya okutun. Telefona gerek yoktur.</p>
+          <div class="dugmeler"><button class="dugme mavi" id="okuyucuTanimla">Okuyucuyla Kart Tanımla</button></div>
+          <p class="not" id="okuyucuSayac" hidden></p>
+          <p class="not">Kartınızı ilk kez kullanıyorsanız bu düğmeye basıp 90 saniye içinde okuyucuya okutun. iPhone’da da çalışır.</p>
+        </article>
+        <article class="panel yontem">
+          <div class="yontem-bas"><h2>Kartı telefona okut (isteğe bağlı)</h2><span class="etiket mavi">Yalnızca Android · Chrome</span></div>
+          <p>Öğrenci kimlik kartınızı bir kez tanımlayın, sonra telefonun arkasına okutun.</p>
+          <div class="kart-durum"><span class="etiket gri" id="kartDurum">Kontrol ediliyor</span></div>
+          <div class="dugmeler">
+            <button class="dugme mavi" id="kartTanimla">Kartımı Tanımla</button>
+            <button class="dugme yesil" id="kartOkut">Kartı Okut</button>
+            <button class="dugme gri" id="kartSil" hidden>Kartı Kaldır</button>
+          </div>
+          <p class="not">Kartınıza hiçbir şey yazılmaz; turnike ve diğer özellikleri aynen kalır. Kart numarası açık olarak saklanmaz.</p>
+          <p class="not" id="kartUyari" hidden>Bu cihaz ya da tarayıcı kart okuyamıyor. “Telefonu masaya okut” yolunu kullanın.</p>
+        </article>
+      </div>
+      <div class="panel">
+        <div class="panel-baslik">Okuttuğunuzda ne olur?</div>
+        <div class="tablo-sar"><table>
+          <thead><tr><th>Masanın durumu</th><th>Sonuç</th></tr></thead>
+          <tbody>
+            <tr><td><span class="etiket yesil">Boş</span></td><td>Oturum açılır, masa sizin için ayrılır.</td></tr>
+            <tr><td><span class="etiket kirmizi">Sizde, oturuyorsunuz</span></td><td>Masadan ayrılırsınız.</td></tr>
+            <tr><td><span class="etiket turuncu">Sizde, molada ya da bekliyor</span></td><td>Bir şey değişmez; sandalyeye oturmanız yeterlidir.</td></tr>
+            <tr><td><span class="etiket gri">Başka öğrencide</span></td><td>Masayı istediğiniz o öğrenciye bildirilir.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- Tüm rezervasyonlar (yönetici) -->
+    <section data-sayfa="tumrez">
+      <div class="panel">
+        <div class="panel-baslik">Gelecek rezervasyonlar</div>
+        <div class="tablo-sar"><table>
+          <thead><tr><th>Yer</th><th>Başlangıç</th><th>Bitiş</th><th>Öğrenci</th><th>Durum</th><th></th></tr></thead>
+          <tbody id="tumRezTablo"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- Kayıtlar (yönetici) -->
+    <section data-sayfa="kayitlar">
+      <div class="sayilar">
+        <div><b id="sOturum">0</b><span>Oturum</span></div>
+        <div><b id="sMola">0</b><span>Mola</span></div>
+        <div><b id="sHabersiz">0</b><span>Habersiz ayrılma</span></div>
+        <div><b id="sIptal">0</b><span>Gelmeyen</span></div>
+        <div><b id="sIzinsiz">0</b><span>İzinsiz oturma</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-baslik">Saatlere Göre Oturum Sayısı</div>
+        <div class="panel-govde"><div class="cubuklar" id="saatGrafik"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-baslik">Öğrencilerin adalet puanları</div>
+        <div class="tablo-sar"><table>
+          <thead><tr><th>Öğrenci</th><th>Puan</th><th>Durum</th></tr></thead>
+          <tbody id="puanTablo"></tbody>
+        </table></div>
+      </div>
+      <div class="panel">
+        <div class="panel-baslik">Son Hareketler</div>
+        <div class="tablo-sar"><table>
+          <thead><tr><th>Zaman</th><th>Olay</th><th>Kişi</th></tr></thead>
+          <tbody id="kayitTablo"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- Yönetim (yönetici) -->
+    <section data-sayfa="yonetim">
+      <div class="ikili esit">
+        <div>
+          <div class="panel">
+            <div class="panel-baslik">Sistem Ayarları</div>
+            <div class="panel-govde">
+              <div class="form-satir">
+                <div><label for="oturmaSure">Oturma süresi (dk)</label><input id="oturmaSure" type="number" min="0.5" step="0.5"></div>
+                <div><label for="molaSure">Mola süresi (dk)</label><input id="molaSure" type="number" min="0.5" step="0.5"></div>
+                <div><label for="beklemeSure">Habersiz bekleme (dk)</label><input id="beklemeSure" type="number" min="0.5" step="0.5"></div>
+                <div><label for="rezTolerans">Rezervasyon toleransı (dk)</label><input id="rezTolerans" type="number" min="0.5" step="0.5"></div>
+                <div><label for="molaHakki">Mola hakkı</label><input id="molaHakki" type="number" min="0" step="1"></div>
+                <div><label for="esik">Sensör eşiği (0-1023)</label><input id="esik" type="number" min="1" max="1023"></div>
+              </div>
+              <div class="dugmeler"><button class="dugme yesil" id="kaydet">Kaydet</button></div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-baslik">Uzaktan Kontrol</div>
+            <div class="panel-govde">
+              <p>Cihaz: <b id="cihazYazi">-</b> · Sensör değeri: <b id="basinc">-</b> · Sandalye: <b id="oturuyor">-</b></p>
+              <div class="dugmeler">
+                <button class="dugme turuncu" id="buzzer">Buzzer Çaldır</button>
+                <button class="dugme kirmizi" id="sifirla">Masayı Boşalt</button>
+                <button class="dugme gri" id="kayitSil">Kayıtları Temizle</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <div class="panel-baslik">Duyuru Yayınla</div>
+            <div class="panel-govde">
+              <label for="dHedef">Kime</label>
+              <select id="dHedef"><option value="">Tüm öğrenciler</option><option value="ogrenci">Belirli bir öğrenci (numara ile)</option></select>
+              <div id="dNoSatiri" hidden><label for="dNo">Öğrenci numarası</label><input id="dNo" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="B251210406" maxlength="12"></div>
+              <label for="dSeviye">Tür</label>
+              <select id="dSeviye"><option value="bilgi">Bilgi</option><option value="uyari">Uyarı</option><option value="ceza">Ceza / ihlal bildirimi</option></select>
+              <label for="dBaslik">Başlık</label>
+              <input id="dBaslik" maxlength="60">
+              <label for="dMetin">Metin</label>
+              <textarea id="dMetin" rows="3" maxlength="300"></textarea>
+              <div class="dugmeler"><button class="dugme mavi" id="dGonder">Yayınla</button></div>
+              <p class="not">Öğrenciye özel duyuru yalnızca o öğrenciye görünür. Sistem, ihlal olduğunda ilgili öğrenciye otomatik uyarı da gönderir.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-baslik">ThingSpeak (IoT Platformu)</div>
+            <div class="panel-govde">
+              <p>Cihaz 30 saniyede bir doluluk, basınç ve masa durumunu ThingSpeak kanalına gönderir. ThingSpeak'ten TalkBack komutuyla masa uzaktan yönetilebilir.</p>
+              <div class="dugmeler">
+                <a class="dugme mavi" href="https://thingspeak.mathworks.com/channels/3588724/private_show" target="_blank" rel="noopener">Canlı Grafikler</a>
+                <a class="dugme yesil" href="https://thingspeak.mathworks.com/apps/talkbacks/58801" target="_blank" rel="noopener">Komut Gönder (TalkBack)</a>
+              </div>
+              <p class="not">Komutlar: <b>BUZZER</b> (masada sesli uyarı), <b>BOSALT</b> (masayı boşaltır). Cihaz komutu en geç 15 saniyede uygular. Bu sayfalar ThingSpeak hesabıyla açılır.</p>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-baslik">Masa QR Kodu ve NFC Etiketi</div>
+            <div class="panel-govde"><div id="qr"></div><p class="not" id="qrLink"></p>
+              <div class="dugmeler"><button class="dugme mavi" id="etiketYaz">NFC Etikete Yaz</button></div>
+              <p class="not">QR kodu yazdırıp masaya yapıştırın. NFC etiketine yazmak için bu sayfayı Android telefonda Chrome ile açın.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<template id="masaSablon">
+  <div class="durum-satiri"><span class="etiket buyuk" data-d="rozet">...</span><span class="geri-sayim" data-d="sayac"></span></div>
+  <table class="bilgi">
+    <tr><th>Kullanıcı</th><td data-d="kullanici">-</td></tr>
+    <tr><th>Sandalye</th><td data-d="sandalye">-</td></tr>
+    <tr><th>Kalan mola hakkı</th><td data-d="hak">-</td></tr>
+    <tr><th data-d="siradakiEtiket">Sıradaki rezervasyon</th><td data-d="siradaki">Yok</td></tr>
+  </table>
+  <div class="uyari" data-d="talep" hidden>
+    Başka bir öğrenci bu masayı istiyor. Masaya dönecek misiniz?
+    <div class="dugmeler"><button class="dugme yesil" data-is="donecegim">Döneceğim</button><button class="dugme kirmizi" data-is="ayril">Masayı bırak</button></div>
+  </div>
+  <p class="ipucu" data-d="ipucu"></p>
+  <div class="dugmeler ana">
+    <button class="dugme yesil" data-is="baslat">Oturum Aç</button>
+    <button class="dugme turuncu" data-is="mola">Molaya Çık</button>
+    <button class="dugme mavi" data-is="uzat">+5 dk Uzat</button>
+    <button class="dugme kirmizi" data-is="ayril">Masadan Ayrıl</button>
+    <button class="dugme gri" data-is="iste">Masayı İstiyorum</button>
+  </div>
+</template>
+
+<div id="yerDiyalog" class="diyalog yer-diyalog" hidden>
+  <div class="yer-kutu" role="dialog" aria-modal="true" aria-labelledby="yerBaslik">
+    <div class="yer-ust"><div><h2 id="yerBaslik"></h2><small id="yerAlt"></small></div><button type="button" class="kapat-dugme" id="yerKapat" aria-label="Kapat">×</button></div>
+    <p class="yer-neden" id="yerNeden" hidden></p>
+    <div id="yerCanli"><div id="secimYeri"></div></div>
+    <button type="button" class="dugme turuncu genis" id="bekleBtn" hidden></button>
+    <h3 class="alt-baslik">Rezervasyonlar</h3>
+    <div class="form-satir"><div><label for="rTarih">Gün</label><select id="rTarih"></select></div></div>
+    <div class="cizelge" id="cizelge" title="Başlangıç saatini seçmek için tıklayın"></div>
+    <div class="cizelge-saat"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+    <div id="doluAralik" class="dolu-liste"></div>
+    <div id="yerForm">
+      <h3 class="alt-baslik">Yeni rezervasyon</h3>
+      <div class="form-satir uclu">
+        <div><label for="rSaat">Saat</label><select id="rSaat"></select></div>
+        <div><label for="rDakika">Dakika</label><select id="rDakika"></select></div>
+        <div><label for="rSure">Süre</label><select id="rSure"><option value="30">30 dakika</option><option value="60" selected>1 saat</option><option value="120">2 saat</option><option value="180">3 saat</option><option value="240">4 saat</option></select></div>
+      </div>
+      <div class="dugmeler"><button class="dugme mavi genis" id="rezEt">Rezerve Et</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- Giriş panosu -->
+<main id="pano" class="pano" hidden>
+  <header class="pano-ust">
+    <div class="marka"><img class="amblem" src="icon.svg" alt=""><span class="ad"><b lang="en">SeatFair</b><small>Akıllı Kütüphane</small></span></div>
+    <div class="pano-saat"><b id="panoSaat"></b><span id="panoTarih"></span></div>
+  </header>
+  <div class="pano-toplam"><b id="panoBos">-</b><span>sandalye şu an boş</span></div>
+  <div class="pano-salonlar" id="panoSalonlar"></div>
+  <div class="pano-alt">
+    <div class="pano-kutu"><h2>Pilot sandalye (canlı sensör)</h2><span class="etiket buyuk gri" id="panoPilot">Bekleniyor</span></div>
+    <div class="pano-kutu"><h2>Duyuru</h2><p id="panoDuyuru">Duyuru yok.</p></div>
+    <div class="pano-kutu pano-qr"><div id="panoQr"></div><p>Telefondan yer ayırmak için okutun</p></div>
+  </div>
+  <p class="pano-not">Sensör yalnızca pilot sandalyededir; diğer sayılar rezervasyonlardan hesaplanır. <a href="./">Giriş ekranına dön</a></p>
+</main>
+
+<div id="bildirimler" role="status" aria-live="polite"></div>
+<div id="diyalog" class="diyalog" hidden>
+  <div class="diyalog-kutu" role="alertdialog" aria-modal="true" aria-labelledby="diyalogBaslik" aria-describedby="diyalogMetin">
+    <div class="diyalog-simge" id="diyalogSimge">!</div>
+    <h2 id="diyalogBaslik"></h2>
+    <p id="diyalogMetin"></p>
+    <div class="dugmeler"><button class="dugme gri" id="diyalogVazgec">Vazgeç</button><button class="dugme mavi" id="diyalogTamam">Tamam</button></div>
+  </div>
+</div>
+<script src="uygulama.js" defer></script>
+<script src="ekler.js" defer></script>
+</body>
+</html>
