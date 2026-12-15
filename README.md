@@ -119,6 +119,10 @@ Kanal alanları: Field2 doluluk, Field3 basınç, Field4 masa durum kodu. Uzakta
 
 Buzzer ses dili (aktif buzzer ton değiştirmez, anlam ritimden gelir): oturum açıldı = kısa+uzun · ayrıldı = uzun+kısa · masa istendi = 5 kısa · tanımsız kart = 2 uzun · ağ hatası = 1 çok uzun.
 
+## Sandalye ve kart eşleştirme
+
+Kart yalnızca kimliği bildirir; sandalyeyi o sandalyenin kendi basınç sensörü belirler. Okuyucu ve sandalye birimi birbirini aramaz: ikisi de kodda aynı masa kimliğine (`MASA = "/seatfair/masa1"`) yazar ve yalnızca o kayda erişir. Eşleştirme kurulumda sabittir (bir okuyucu, bir sandalye); kızılötesi ya da ek yakınlık sensörü kullanılmamıştır. RC522 menzili 2–3 cm olduğundan yandaki sandalye karışmaz. Başka sandalyeye oturulursa o sandalyenin sensörü oturumsuz oturma uyarısı verir, kartın açtığı kayıt ise süre dolunca "gelmedi" ile kapanır. Çok sandalyeli kullanım için her sandalyeye bir sensör kiti ve okuyucu ya da sayfadan sandalye seçip kartla onaylama gerekir (tasarım, uygulanmadı).
+
 ## Test durumu ve sınırlılıklar
 
 Denenenler: sensör ve durum geçişleri, web oturum/rezervasyon/rol akışları, e-posta doğrulama, ThingSpeak veri akışı, RC522 ile kart okuma, Spark/MapReduce (yapay veri).
@@ -126,7 +130,7 @@ Denenenler: sensör ve durum geçişleri, web oturum/rezervasyon/rol akışları
 **Henüz denenmeyenler:** tanımsız kartın reddi, telefonla kart okuma, telefona kurulum ve bildirim, cihazda mola süresinin dolması, TalkBack komutları, MQTT yayını.
 
 Bilinen sınırlılıklar:
-- Tek sandalye ve tek okuyucu pilot olarak kurulmuştur.
+- Tek sandalye ve tek okuyucu pilot olarak kurulmuştur; tek okuyucu birden çok sandalyeyi ayıramaz.
 - FSR402 eşyayı insandan ayıramaz; gerçek üründe yük hücresi önerilir.
 - Kart seri numarası kopyalanabilir ve kartın kuruma ait olduğunu göstermez; kimliği kart değil okul e-postası kanıtlar.
 - Masa, rezervasyon ve olay kayıtları kimliksiz yazılabilir; ThingSpeak'e veri şifresiz HTTP ile gider; NodeMCU TLS sertifikasını doğrulamaz.
