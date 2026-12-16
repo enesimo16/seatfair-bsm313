@@ -655,11 +655,16 @@ $("dGonder").onclick = calistir(async () => {
   mesaj(hedef ? "Duyuru öğrenciye gönderildi." : "Duyuru yayınlandı.");
   await duyuruOku();
 });
+let qrNesne = null;
 function qrCiz() {
-  const link = location.href.split(/[?#]/)[0] + "?masa=1";
+  const girdi = $("qrYer"), yer = /^\d+\.\d+\.\d+\.\d+$/.test(girdi.value.trim()) ? girdi.value.trim() : PILOT;
+  const link = location.href.split(/[?#]/)[0] + "?yer=" + yer;
   $("qrLink").textContent = link;
-  if (window.QRCode && !$("qr").childElementCount) new QRCode($("qr"), { text: link, width: 160, height: 160 });
+  if (!window.QRCode) return;
+  if (qrNesne) qrNesne.makeCode(link);
+  else qrNesne = new QRCode($("qr"), { text: link, width: 160, height: 160 });
 }
+$("qrYer").oninput = qrCiz;
 
 // ---------- okuma ----------
 async function oku() {
@@ -990,13 +995,18 @@ function goster() {
   $("pNo").textContent = oturum.admin ? "Yönetici hesabı" : oturum.no;
   $("pBirim").innerHTML = y ? "MERKEZ KÜTÜPHANE<br>YÖNETİM" : "MERKEZ KÜTÜPHANE<br>PİLOT UYGULAMA";
   $("ustEtiket").textContent = y ? "Yönetim Paneli" : "Oturma Yönetim Sistemi";
-  const qrIle = new URLSearchParams(location.search).get("masa") && !location.hash;
+  const qrParam = new URLSearchParams(location.search);
+  const qrYer = /^\d+\.\d+\.\d+\.\d+$/.test(qrParam.get("yer") || "") ? qrParam.get("yer") : null;
+  const qrIle = (qrParam.get("masa") || qrYer) && !location.hash;
   if (qrIle) history.replaceState(null, "", location.pathname + "#genel");
   formDoldu = false;
   sayfaCiz();
   planCiz();
   ciz();
-  if (qrIle && !y) calistir(masadanGeldi)();
+  if (qrIle && !y) {
+    // sensörlü pilot sandalye: doğrudan oturum sorusu; diğer sandalyeler: o sandalyenin rezervasyon penceresi
+    if (qrYer && qrYer !== PILOT) yerAc(qrYer); else calistir(masadanGeldi)();
+  }
   oku().catch(() => {});
   duyuruHazir = false; kayitBaslangic = null;
   duyuruOku().catch(() => {});

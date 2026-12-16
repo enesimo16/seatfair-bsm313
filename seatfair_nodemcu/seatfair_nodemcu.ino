@@ -54,7 +54,8 @@ void bip(int ms) {
 // ---- ses dili: aktif buzzer ton degistiremez, bu yuzden anlam RITIMDEN gelir ----
 // desen: {acik_ms, kapali_ms, acik_ms, ...}
 void sesDesen(const int* d, int n) {
-  for (int i = 0; i < n; i += 2) { bip(d[i]); if (i + 1 < n) delay(d[i + 1]); }
+  // kisa vuruslar buzzer'da zayif duyulur: acik sureler 2 kat, en az 200 ms
+  for (int i = 0; i < n; i += 2) { bip(max(d[i] * 2, 200)); if (i + 1 < n) delay(d[i + 1] + 60); }
 }
 void sesHazir()     { const int d[] = {80, 60, 80, 60, 250};           sesDesen(d, 5); }  // acilis tamam
 void sesOnay()      { const int d[] = {100, 80, 300};                  sesDesen(d, 3); }  // oturum / rezervasyon basladi
