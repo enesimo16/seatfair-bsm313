@@ -1,7 +1,7 @@
 # SeatFair – IoT Tabanlı Akıllı Kütüphane Oturma Yönetim Sistemi
 
 Sakarya Üniversitesi · Bilgisayar Mühendisliği · **BSM313 Nesnelerin İnterneti ve Uygulamaları** dönem projesi
-Hazırlayanlar: Enes YEL (B251210406), Hakan TOSUN · Dersin öğretim üyesi: Prof. Dr. Cüneyt BAYILMIŞ
+Hazırlayanlar: Enes YEL (B251210406), Hakan TOSUN (B231210018) · Dersin öğretim üyesi: Prof. Dr. Cüneyt BAYILMIŞ
 
 > Bu bir ders projesidir ve **resmî bir üniversite sistemi değildir**.
 
