@@ -140,6 +140,7 @@ Bilinen sınırlılıklar:
 
 - [`rapor/SeatFair_Rapor.pdf`](rapor/SeatFair_Rapor.pdf) – dönem raporu
 - [`rapor/SeatFair_Calisma_Kagidi.pdf`](rapor/SeatFair_Calisma_Kagidi.pdf) – "neyi neden kullandık" soru-cevap ve kod anlatımı
+- [`rapor/SeatFair_Teknik_Sorular.pdf`](rapor/SeatFair_Teknik_Sorular.pdf) – buzzer, basınç sensörü, RFID, web ve veri saklama soru-cevap
 
 ## Kaynaklar (kısa)
 
